@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — {{ exam.title }}{% endblock %}
+{% block navbar %}
+<nav class="navbar">
+  <div class="navbar-brand"><span>Exam</span>Portal · <span style="color:var(--muted);font-weight:400;">Leaderboard</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline btn-sm">← Dashboard</a>
+  </div>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-title">🏆 Leaderboard</div>
+  <div class="page-sub">{{ exam.title }}</div>
+  <div class="card">
+    {% if leaderboard %}
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Student</th>
+          <th>Score</th>
+          <th>Percentage</th>
+          <th>Time Taken</th>
+          <th>Tab Switches</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in leaderboard %}
+        <tr>
+          <td>
+            {% if entry.rank == 1 %}🥇
+            {% elif entry.rank == 2 %}🥈
+            {% elif entry.rank == 3 %}🥉
+            {% else %}{{ entry.rank }}{% endif %}
+          </td>
+          <td style="font-weight:600;">{{ entry.name }}</td>
+          <td>{{ entry.score }}/{{ entry.total }}</td>
+          <td>
+            <span class="badge {% if entry.pct >= 75 %}badge-green{% elif entry.pct >= 50 %}badge-blue{% else %}badge-red{% endif %}">
+              {{ entry.pct }}%
+            </span>
+          </td>
+          <td style="color:var(--muted);">{{ (entry.duration // 60)|int }}m {{ entry.duration % 60 }}s</td>
+          <td>
+            {% if entry.tab_switches > 0 %}
+              <span class="badge badge-red">{{ entry.tab_switches }} switches</span>
+            {% else %}
+              <span class="badge badge-green">Clean</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:2rem;color:var(--muted);">No submissions yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

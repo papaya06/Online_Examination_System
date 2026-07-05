@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — OES{% endblock %}
+{% block navbar %}
+<nav class="navbar">
+  <div class="navbar-brand"><span>Exam</span>Portal &nbsp;<span style="color:var(--muted);font-weight:400;">|</span>&nbsp; Student Portal</div>
+  <div class="nav-links">
+    <span style="color:var(--muted);font-size:0.85rem;">{{ student.name }}</span>
+    <a href="{{ url_for('student_logout') }}" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="container">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="page-title">Welcome, {{ student.name.split()[0] }} 👋</div>
+  <div class="page-sub">Student ID: {{ student.student_id }} &nbsp;·&nbsp; Select an exam below to begin</div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-val">{{ exams|length }}</div>
+      <div class="stat-label">Available Exams</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">{{ student.attempts|selectattr('submitted_at')|list|length }}</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">
+        {% set scores = student.attempts|selectattr('submitted_at')|selectattr('score')|list %}
+        {% if scores %}{{ ((scores|sum(attribute='score') / scores|sum(attribute='total')) * 100)|round|int }}%{% else %}—{% endif %}
+      </div>
+      <div class="stat-label">Avg Score</div>
+    </div>
+  </div>
+
+  <h2 style="font-size:1rem;font-weight:600;margin-bottom:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">Available Exams</h2>
+
+  {% if exams %}
+    {% for exam in exams %}
+    {% set done = exam.id in completed %}
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:1rem;">{{ exam.title }}</div>
+        <div style="color:var(--muted);font-size:0.825rem;margin-top:0.35rem;">
+          ⏱ {{ exam.duration_minutes }} min &nbsp;·&nbsp; {{ exam.questions|length }} questions
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        {% if done %}
+          <span class="badge badge-green">✓ Completed</span>
+          {% set att = student.attempts|selectattr('exam_id','equalto',exam.id)|selectattr('submitted_at')|first %}
+          {% if att %}
+            <a href="{{ url_for('exam_result', attempt_id=att.id) }}" class="btn btn-outline btn-sm">View Result</a>
+          {% endif %}
+        {% else %}
+          <button class="btn btn-primary btn-sm" onclick="startExam({{ exam.id }}, this)">
+            Start Exam →
+          </button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="card" style="text-align:center;padding:3rem;color:var(--muted);">
+      No active exams available at the moment.
+    </div>
+  {% endif %}
+</div>
+
+<div id="fp-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center;">
+  <div class="card" style="max-width:420px;width:90%;text-align:center;padding:2rem;">
+    <div style="font-size:2rem;margin-bottom:1rem;">🔒</div>
+    <div style="font-weight:600;font-size:1.05rem;margin-bottom:0.5rem;">Verifying your device…</div>
+    <div style="color:var(--muted);font-size:0.875rem;">Collecting device fingerprint for session security</div>
+    <div style="margin-top:1.25rem;"><div class="spinner" style="width:24px;height:24px;margin:0 auto;"></div></div>
+  </div>
+</div>
+
+<div id="err-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center;">
+  <div class="card" style="max-width:420px;width:90%;text-align:center;padding:2rem;">
+    <div style="font-size:2rem;margin-bottom:1rem;">⚠️</div>
+    <div id="err-msg" style="font-weight:600;font-size:1rem;margin-bottom:1.5rem;color:var(--danger);"></div>
+    <button class="btn btn-secondary" onclick="document.getElementById('err-modal').style.display='none'">Close</button>
+  </div>
+</div>
+
+<script>
+function collectFingerprint() {
+  const nav = window.navigator;
+  return {
+    userAgent: nav.userAgent,
+    language: nav.language,
+    platform: nav.platform,
+    screenW: screen.width,
+    screenH: screen.height,
+    colorDepth: screen.colorDepth,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    cores: nav.hardwareConcurrency || 0,
+    memory: nav.deviceMemory || 0,
+    touchPoints: nav.maxTouchPoints || 0,
+    pixelRatio: window.devicePixelRatio || 1,
+    plugins: Array.from(nav.plugins || []).map(p=>p.name).join(','),
+  };
+}
+
+async function startExam(examId, btn) {
+  const fpModal = document.getElementById('fp-modal');
+  fpModal.style.display = 'flex';
+  btn.disabled = true;
+  const fp = collectFingerprint();
+  try {
+    const res = await fetch(`/exam/${examId}/start`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(fp)
+    });
+    const data = await res.json();
+    fpModal.style.display = 'none';
+    if (data.redirect) {
+      window.location.href = data.redirect;
+    } else {
+      document.getElementById('err-msg').textContent = data.error || 'An error occurred.';
+      document.getElementById('err-modal').style.display = 'flex';
+      btn.disabled = false;
+    }
+  } catch(e) {
+    fpModal.style.display = 'none';
+    document.getElementById('err-msg').textContent = 'Network error. Please try again.';
+    document.getElementById('err-modal').style.display = 'flex';
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

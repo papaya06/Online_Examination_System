@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}New Exam — OES{% endblock %}
+{% block navbar %}
+<nav class="navbar">
+  <div class="navbar-brand"><span>Exam</span>Portal &nbsp;·&nbsp; <span style="color:var(--muted);font-weight:400;">Create Exam</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">← Back</a>
+  </div>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div class="page-title">Create New Exam</div>
+  <div class="page-sub">Set up the exam details. You'll add questions next.</div>
+  <div class="card">
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Exam Title</label>
+        <input name="title" class="form-control" placeholder="e.g. Introduction to Python" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration (minutes)</label>
+        <input type="number" name="duration" class="form-control" value="30" min="1" max="300" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Max Allowed Tab Switches</label>
+        <input type="number" name="max_tab_switches" class="form-control" value="3" min="0" max="20" required>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem;">Students exceeding this limit will be flagged in the suspicious activity log.</div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;">
+        Create Exam & Add Questions →
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

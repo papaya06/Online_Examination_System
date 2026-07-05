@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — OES{% endblock %}
+{% block navbar %}
+<nav class="navbar">
+  <div class="navbar-brand"><span>Exam</span>Portal &nbsp;·&nbsp; <span style="color:var(--muted);font-weight:400;">Admin Panel</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_new_exam') }}" class="btn btn-primary btn-sm">+ New Exam</a>
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-outline btn-sm">Sign Out</a>
+  </div>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="container">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="page-title">Admin Dashboard</div>
+  <div class="page-sub">Manage exams, questions, and students</div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val">{{ exams|length }}</div><div class="stat-label">Total Exams</div></div>
+    <div class="stat-card"><div class="stat-val">{{ exams|selectattr('is_active')|list|length }}</div><div class="stat-label">Active Exams</div></div>
+    <div class="stat-card"><div class="stat-val">{{ students|length }}</div><div class="stat-label">Students</div></div>
+  </div>
+
+  <!-- Exams -->
+  <div class="card">
+    <div class="card-header">
+      Exams
+      <a href="{{ url_for('admin_new_exam') }}" class="btn btn-primary btn-sm">+ New Exam</a>
+    </div>
+    {% if exams %}
+    <table>
+      <thead><tr><th>Title</th><th>Duration</th><th>Questions</th><th>Attempts</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for exam in exams %}
+        <tr>
+          <td><a href="{{ url_for('admin_exam_detail', exam_id=exam.id) }}" style="font-weight:500;">{{ exam.title }}</a></td>
+          <td>{{ exam.duration_minutes }} min</td>
+          <td>{{ exam.questions|length }}</td>
+          <td><a href="{{ url_for('admin_exam_results', exam_id=exam.id) }}" style="font-size:0.85rem;">{{ exam.attempts|selectattr('submitted_at')|list|length }} submitted</a></td>
+          <td><span class="badge {% if exam.is_active %}badge-green{% else %}badge-red{% endif %}">{% if exam.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+          <td>
+            <div style="display:flex;gap:0.5rem;">
+              <a href="{{ url_for('admin_exam_detail', exam_id=exam.id) }}" class="btn btn-outline btn-sm">Edit</a>
+              <form method="POST" action="{{ url_for('admin_toggle_exam', exam_id=exam.id) }}" style="display:inline;">
+                <button class="btn btn-secondary btn-sm">{% if exam.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin_delete_exam', exam_id=exam.id) }}" style="display:inline;"
+                    onsubmit="return confirm('Delete this exam and all its data?')">
+                <button class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:2rem;color:var(--muted);">No exams yet. <a href="{{ url_for('admin_new_exam') }}">Create one →</a></div>
+    {% endif %}
+  </div>
+
+  <!-- Students -->
+  <div class="card">
+    <div class="card-header">Students</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+      <div>
+        <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.75rem;">Add New Student</div>
+        <form method="POST" action="{{ url_for('admin_add_student') }}" style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+          <input name="student_id" class="form-control" placeholder="Student ID" required>
+          <input name="name" class="form-control" placeholder="Full Name" required>
+          <input name="password" class="form-control" placeholder="Password" required>
+          <button type="submit" class="btn btn-success" style="justify-content:center;">Add Student</button>
+        </form>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Student ID</th><th>Name</th><th>Active Session</th><th>Fingerprint</th><th></th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td style="font-weight:600;font-variant-numeric:tabular-nums;">{{ s.student_id }}</td>
+          <td>{{ s.name }}</td>
+          <td>{% if s.active_session_exam %}<span class="badge badge-yellow">Exam #{{ s.active_session_exam }}</span>{% else %}<span style="color:var(--muted)">—</span>{% endif %}</td>
+          <td style="font-family:monospace;font-size:0.75rem;color:var(--muted);">{{ s.active_fingerprint[:12] ~ '…' if s.active_fingerprint else '—' }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_delete_student', sid=s.id) }}"
+                  onsubmit="return confirm('Remove this student?')">
+              <button class="btn btn-danger btn-sm">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Student Login — OES{% endblock %}
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 60% 20%,rgba(91,127,255,0.12) 0%,transparent 60%);">
+  <div style="width:100%;max-width:420px;padding:1.5rem;">
+
+    <div style="text-align:center;margin-bottom:2rem;">
+      <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:1rem;">🎓</div>
+      <h1 style="font-size:1.6rem;font-weight:700;">Online Examination System</h1>
+      <p style="color:var(--muted);margin-top:0.4rem;font-size:0.9rem;">Sign in with your student credentials</p>
+    </div>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="card" style="padding:2rem;">
+      <form method="POST" action="{{ url_for('student_login') }}">
+        <div class="form-group">
+          <label class="form-label">Student ID</label>
+          <input type="text" name="student_id" class="form-control" placeholder="e.g. S001" required autofocus>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;margin-top:0.5rem;">
+          Sign In
+        </button>
+      </form>
+    </div>
+
+    <p style="text-align:center;color:var(--muted);font-size:0.8rem;margin-top:1rem;">
+      Demo: <strong style="color:var(--text);">S001 / pass123</strong> &nbsp;|&nbsp;
+      <a href="{{ url_for('admin_login') }}">Admin Panel →</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

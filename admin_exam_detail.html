@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }} — Admin OES{% endblock %}
+{% block navbar %}
+<nav class="navbar">
+  <div class="navbar-brand"><span>Exam</span>Portal &nbsp;·&nbsp; <span style="color:var(--muted);font-weight:400;">{{ exam.title }}</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_exam_results', exam_id=exam.id) }}" class="btn btn-outline btn-sm">View Results</a>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">← Dashboard</a>
+  </div>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="container">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="page-title">{{ exam.title }}</div>
+  <div class="page-sub">
+    ⏱ {{ exam.duration_minutes }} min &nbsp;·&nbsp;
+    {{ exam.questions|length }} question{{ 's' if exam.questions|length != 1 }} &nbsp;·&nbsp;
+    <span class="badge {% if exam.is_active %}badge-green{% else %}badge-red{% endif %}">{% if exam.is_active %}Active{% else %}Inactive{% endif %}</span>
+  </div>
+
+  <!-- Existing Questions -->
+  {% if exam.questions %}
+  <div class="card">
+    <div class="card-header">Questions ({{ exam.questions|length }})</div>
+    {% for q in exam.questions %}
+    <div style="padding:1rem 0;border-bottom:1px solid var(--border);{% if loop.last %}border-bottom:none;padding-bottom:0;{% endif %}">
+      <div style="display:flex;align-items:flex-start;gap:1rem;">
+        <div style="flex:1;">
+          <div style="font-size:0.75rem;color:var(--accent);margin-bottom:0.35rem;">Q{{ loop.index }}</div>
+          <div style="font-weight:500;margin-bottom:0.5rem;">{{ q.text }}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem;">
+            {% for opt, letter in [(q.option_a,'A'),(q.option_b,'B'),(q.option_c,'C'),(q.option_d,'D')] %}
+            <div style="font-size:0.825rem;padding:0.4rem 0.75rem;border-radius:6px;
+              {% if letter == q.correct %}background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:#86efac;
+              {% else %}background:var(--surface);border:1px solid var(--border);color:var(--muted);{% endif %}">
+              <strong>{{ letter }}.</strong> {{ opt }} {% if letter == q.correct %}✓{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <a href="{{ url_for('admin_edit_question', exam_id=exam.id, q_id=q.id) }}" class="btn btn-outline btn-sm">Edit</a>
+        <form method="POST" action="{{ url_for('admin_delete_question', exam_id=exam.id, q_id=q.id) }}"
+              onsubmit="return confirm('Delete this question?')" style="display:inline;">
+          <button class="btn btn-danger btn-sm">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Add Question -->
+  <div class="card">
+    <div class="card-header">Add Question</div>
+    <form method="POST" action="{{ url_for('admin_add_question', exam_id=exam.id) }}">
+      <div class="form-group">
+        <label class="form-label">Question Text</label>
+        <textarea name="text" class="form-control" rows="2" placeholder="Enter the question…" required style="resize:vertical;"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Option A</label>
+          <input name="option_a" class="form-control" placeholder="Option A" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Option B</label>
+          <input name="option_b" class="form-control" placeholder="Option B" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Option C</label>
+          <input name="option_c" class="form-control" placeholder="Option C" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Option D</label>
+          <input name="option_d" class="form-control" placeholder="Option D" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correct Answer</label>
+        <select name="correct" class="form-control" required>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-success">+ Add Question</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

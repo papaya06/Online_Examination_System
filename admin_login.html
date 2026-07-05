@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — OES{% endblock %}
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:400px;padding:1.5rem;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <div style="width:56px;height:56px;background:linear-gradient(135deg,#7c5bff,#5b7fff);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:1rem;">⚙️</div>
+      <h1 style="font-size:1.5rem;font-weight:700;">Admin Panel</h1>
+      <p style="color:var(--muted);margin-top:0.4rem;font-size:0.875rem;">Online Examination System</p>
+    </div>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <div class="card" style="padding:2rem;">
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input name="username" class="form-control" placeholder="admin" required autofocus>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="admin123" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;">
+          Sign In as Admin
+        </button>
+      </form>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:0.8rem;margin-top:1rem;">
+      <a href="{{ url_for('student_login') }}">← Student Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

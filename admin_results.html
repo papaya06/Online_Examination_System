@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Results — OES Admin{% endblock %}
+{% block navbar %}
+<nav class="navbar">
+  <div class="navbar-brand"><span>Exam</span>Portal &nbsp;·&nbsp; <span style="color:var(--muted);font-weight:400;">Results</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_exam_detail', exam_id=exam.id) }}" class="btn btn-outline btn-sm">← Exam</a>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">Dashboard</a>
+  </div>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-title">{{ exam.title }}</div>
+  <div class="page-sub">Submitted results — {{ attempts|selectattr('submitted_at')|list|length }} of {{ attempts|length }} attempt(s) submitted</div>
+
+  {% set done = attempts|selectattr('submitted_at')|list %}
+  {% if done %}
+  {% set avg = (done|sum(attribute='score') / done|sum(attribute='total') * 100)|round|int %}
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val">{{ done|length }}</div><div class="stat-label">Submissions</div></div>
+    <div class="stat-card"><div class="stat-val">{{ avg }}%</div><div class="stat-label">Average Score</div></div>
+    <div class="stat-card"><div class="stat-val">{{ done|selectattr('score')|map(attribute='score')|max }}</div><div class="stat-label">Highest Score</div></div>
+    <div class="stat-card"><div class="stat-val">{{ done|selectattr('score')|map(attribute='score')|min }}</div><div class="stat-label">Lowest Score</div></div>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-header">All Attempts</div>
+    {% if attempts %}
+    <table>
+      <thead><tr><th>Student</th><th>ID</th><th>Score</th><th>%</th><th>Started</th><th>Status</th><th>Device FP</th></tr></thead>
+      <tbody>
+        {% for a in attempts %}
+        {% set pct = ((a.score / a.total) * 100)|round|int if a.score is not none else 0 %}
+        <tr>
+          <td style="font-weight:500;">{{ a.student.name }}</td>
+          <td style="color:var(--muted);">{{ a.student.student_id }}</td>
+          <td>{% if a.submitted_at %}{{ a.score }}/{{ a.total }}{% else %}—{% endif %}</td>
+          <td>
+            {% if a.submitted_at %}
+            <span class="badge {% if pct >= 75 %}badge-green{% elif pct >= 50 %}badge-blue{% else %}badge-red{% endif %}">{{ pct }}%</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--muted);font-size:0.8rem;">{{ a.started_at.strftime('%d %b, %H:%M') }}</td>
+          <td>
+            {% if a.submitted_at %}<span class="badge badge-green">Submitted</span>
+            {% else %}<span class="badge badge-yellow">In Progress</span>{% endif %}
+          </td>
+          <td style="font-family:monospace;font-size:0.7rem;color:var(--muted);">{{ a.fingerprint[:10] ~ '…' if a.fingerprint else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:2rem;color:var(--muted);">No attempts yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

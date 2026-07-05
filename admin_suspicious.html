@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Suspicious Activity — ExamPortal{% endblock %}
+{% block navbar %}
+<nav class="navbar">
+  <div class="navbar-brand"><span>Exam</span>Portal · <span style="color:var(--muted);font-weight:400;">Suspicious Activity</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_suspicious_download') }}" class="btn btn-success btn-sm">⬇ Download .txt</a>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">← Dashboard</a>
+  </div>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-title">⚠ Suspicious Activity Log</div>
+  <div class="page-sub">Students who exceeded the maximum allowed tab switches per exam</div>
+  <div class="card">
+    <div class="card-header">
+      Flagged Students
+      <span class="badge badge-red">{{ entries|length }} entries</span>
+    </div>
+    {% if entries %}
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Student</th>
+          <th>Exam</th>
+          <th>Tab Switches</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in entries %}
+        {% set parts = entry.strip().split('|') %}
+        <tr>
+          <td style="color:var(--muted);font-size:0.8rem;">{{ parts[0] if parts|length > 0 else '—' }}</td>
+          <td style="font-weight:600;">{{ parts[1].strip() if parts|length > 1 else '—' }}</td>
+          <td>{{ parts[2].strip() if parts|length > 2 else '—' }}</td>
+          <td><span class="badge badge-red">{{ parts[3].strip() if parts|length > 3 else '—' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:3rem;color:var(--muted);">
+      ✅ No suspicious activity logged yet.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

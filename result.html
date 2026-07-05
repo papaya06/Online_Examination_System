@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Result — OES{% endblock %}
+{% block navbar %}
+<nav class="navbar">
+  <div class="navbar-brand"><span>Exam</span>Portal &nbsp;·&nbsp; <span style="color:var(--muted);font-weight:400;">Exam Result</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline btn-sm">← Dashboard</a>
+  </div>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="container">
+  {% set pct = ((attempt.score / attempt.total) * 100)|round|int %}
+  {% set passed = pct >= 50 %}
+
+  <div style="text-align:center;padding:2.5rem 0 2rem;">
+    <div style="font-size:3.5rem;margin-bottom:0.75rem;">{% if pct == 100 %}🏆{% elif passed %}✅{% else %}📘{% endif %}</div>
+    <div style="font-size:1.5rem;font-weight:700;margin-bottom:0.4rem;">
+      {% if pct == 100 %}Perfect Score!{% elif passed %}Well Done!{% else %}Keep Practising{% endif %}
+    </div>
+    <div style="color:var(--muted);">{{ exam.title }}</div>
+
+    <div style="margin:2rem auto;width:140px;height:140px;position:relative;">
+      <svg viewBox="0 0 36 36" style="transform:rotate(-90deg);width:100%;height:100%;">
+        <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border)" stroke-width="2.5"/>
+        <circle cx="18" cy="18" r="15.9" fill="none"
+          stroke="{% if passed %}var(--success){% else %}var(--danger){% endif %}"
+          stroke-width="2.5"
+          stroke-dasharray="{{ pct }},100"
+          stroke-linecap="round"
+          style="transition:stroke-dasharray 1s ease;"/>
+      </svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <div style="font-size:1.8rem;font-weight:700;line-height:1;">{{ pct }}%</div>
+        <div style="font-size:0.75rem;color:var(--muted);">{{ attempt.score }}/{{ attempt.total }}</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:2rem;justify-content:center;color:var(--muted);font-size:0.875rem;">
+      <div><strong style="color:var(--text);">{{ attempt.submitted_at.strftime('%d %b %Y') }}</strong><br>Date</div>
+      <div><strong style="color:var(--text);">{{ attempt.score }}</strong><br>Correct</div>
+      <div><strong style="color:var(--text);">{{ attempt.total - attempt.score }}</strong><br>Incorrect</div>
+    </div>
+  </div>
+
+  <h2 style="font-size:1rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:1rem;">Answer Review</h2>
+
+  {% for q in exam.questions %}
+  {% set given = answers.get(q.id|string, '') %}
+  {% set correct = given == q.correct %}
+  <div class="card" style="border-color:{% if correct %}rgba(34,197,94,0.3){% elif given %}rgba(239,68,68,0.3){% else %}var(--border){% endif %};">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:0.75rem;">
+      <div style="font-size:0.85rem;font-weight:500;">Q{{ loop.index }}. {{ q.text }}</div>
+      <span class="badge {% if correct %}badge-green{% elif given %}badge-red{% else %}badge-yellow{% endif %}" style="flex-shrink:0;">
+        {% if correct %}✓ Correct{% elif given %}✗ Wrong{% else %}— Skipped{% endif %}
+      </span>
+    </div>
+    {% for opt, letter in [(q.option_a,'A'),(q.option_b,'B'),(q.option_c,'C'),(q.option_d,'D')] %}
+    <div style="padding:0.5rem 0.75rem;border-radius:6px;font-size:0.85rem;margin-bottom:0.35rem;
+      {% if letter == q.correct %}background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);
+      {% elif letter == given and given != q.correct %}background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);
+      {% else %}background:transparent;border:1px solid transparent;{% endif %}">
+      <strong>{{ letter }}.</strong> {{ opt }}
+      {% if letter == q.correct %} <span style="color:var(--success);font-size:0.75rem;">← Correct</span>{% endif %}
+      {% if letter == given and given != q.correct %} <span style="color:var(--danger);font-size:0.75rem;">← Your answer</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  <div style="text-align:center;padding:1.5rem 0 2rem;">
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    <a href="{{ url_for('leaderboard', exam_id=exam.id) }}" class="btn btn-primary">🏆 View Leaderboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Edit Question — OES Admin{% endblock %}
+{% block navbar %}
+<nav class="navbar">
+  <div class="navbar-brand"><span>Exam</span>Portal · <span style="color:var(--muted);font-weight:400;">Edit Question</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_exam_detail', exam_id=exam_id) }}" class="btn btn-outline btn-sm">← Back</a>
+  </div>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div class="page-title">Edit Question</div>
+  <div class="page-sub">Changes will reflect immediately for any ongoing exam.</div>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  <div class="card">
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Question Text</label>
+        <textarea name="text" class="form-control" rows="3" required style="resize:vertical;">{{ q.text }}</textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Option A</label>
+          <input name="option_a" class="form-control" value="{{ q.option_a }}" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Option B</label>
+          <input name="option_b" class="form-control" value="{{ q.option_b }}" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Option C</label>
+          <input name="option_c" class="form-control" value="{{ q.option_c }}" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Option D</label>
+          <input name="option_d" class="form-control" value="{{ q.option_d }}" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correct Answer</label>
+        <select name="correct" class="form-control" required>
+          <option value="A" {% if q.correct == 'A' %}selected{% endif %}>A</option>
+          <option value="B" {% if q.correct == 'B' %}selected{% endif %}>B</option>
+          <option value="C" {% if q.correct == 'C' %}selected{% endif %}>C</option>
+          <option value="D" {% if q.correct == 'D' %}selected{% endif %}>D</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:0.75rem;">
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <a href="{{ url_for('admin_exam_detail', exam_id=exam_id) }}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
